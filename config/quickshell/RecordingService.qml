@@ -21,11 +21,19 @@ Singleton {
             + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss") + ".mp4";
         // setpriv: if the shell stops, the recording gets Ctrl+C and the file is still finished
         recorder.exec(["setpriv", "--pdeathsig", "INT", "sh", "-c", `
-            trap 'exit 130' INT # "Stop" while still selecting: don't start recording
+            # "Stop" while still selecting: close the picker, don't start recording.
+            # slurp runs in the background so the trap fires at once (sh defers traps
+            # until a foreground command, like $(slurp), finishes).
+            sel= area=
+            trap '[ -n "$sel" ] && kill "$sel" 2>/dev/null; rm -f "$area"; exit 130' INT
             mkdir -p "$(dirname "$1")"
             sleep 0.3 # let the launcher close first
             if [ "$2" = area ]; then
-                geometry=$(slurp -d) || exit 1
+                area=$(mktemp)
+                slurp -d >"$area" & sel=$!
+                wait "$sel" || { rm -f "$area"; exit 1; }
+                sel=
+                geometry=$(cat "$area"); rm -f "$area"
                 exec wf-recorder -g "$geometry" -f "$1"
             else
                 exec wf-recorder -o "$3" -f "$1"
