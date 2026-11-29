@@ -30,7 +30,7 @@ Singleton {
 
     function prettyKeys(modmask, key) {
         const names = { Return: "Enter", space: "Space", Print: "Print",
-                        Left: "←", Right: "→", Up: "↑", Down: "↓", minus: "-" };
+                        Left: "←", Right: "→", Up: "↑", Down: "↓", minus: "-", semicolon: ";" };
         const mods = modBits.filter(([bit]) => modmask & bit).map(([, name]) => name);
         return mods.concat([names[key] ?? (key.length === 1 ? key.toUpperCase() : key)]).join("+");
     }

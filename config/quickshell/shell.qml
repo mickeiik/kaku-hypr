@@ -113,4 +113,22 @@ ShellRoot {
         id: launcher
         Launcher { onCloseRequested: launcher.active = false }
     }
+
+    // Emoji picker (Super+; — the "." key on AZERTY): qs ipc call emoji toggle
+    IpcHandler {
+        target: "emoji"
+
+        function toggle(): void {
+            launcher.active = false;
+            emojiPicker.active = !emojiPicker.active;
+        }
+        function close(): void {
+            emojiPicker.active = false;
+        }
+    }
+
+    LazyLoader {
+        id: emojiPicker
+        EmojiPicker { onCloseRequested: emojiPicker.active = false }
+    }
 }

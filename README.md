@@ -23,6 +23,10 @@ setup:
 - **Launcher** (Super+Space): apps, plus menus for screenshots and recording, tools
   (night light, keyboard shortcuts, calculator, clipboard history), installing and
   removing Fedora packages and Flathub apps, updates, default apps, power.
+- **Emoji picker**: a small window with emoji only, in a grid. Type to search by
+  name (English), then Enter or click one: it's typed where the cursor is and
+  copied to the clipboard. It opens with Super+; — on AZERTY that's the key with
+  the `.` legend, no Shift needed.
 - **Notifications**, **volume / brightness / keyboard layout indicators**.
 - **Lock screen** where little square spirits drift around, line up as you type your
   password, hold their breath while it's checked, and sulk when it's wrong. Password or
@@ -115,6 +119,7 @@ VSCodium (Flathub). Other Chromium/Electron apps need the same flag, each in its
 | Super+1…0 / Super+Shift+1…0 | workspace / move window there (AZERTY keys work) |
 | Super+C / Super+V | copy / paste in any app, terminals included |
 | Ctrl+Super+V | clipboard history |
+| Super+; (the key with "." on AZERTY) | emoji picker: type to search, Enter types it here and copies it |
 | Super+D (hold) | dictate, if installed: speak, let go to type it (Esc cancels) |
 | Print / Alt+Print / Ctrl+Print | screenshot: area / window / screen |
 | Super+Shift+E | power menu (log out, restart...) |
