@@ -3,7 +3,8 @@ import QtQuick
 // Live system use on the bar: what the system panel's settings pick (CPU,
 // memory, GPU, CPU temperature, network speed), each colored when it's high.
 // With none picked, just a chip icon, colored when the CPU or memory is busy.
-// Click for the system panel (graphs, processes).
+// Click for the system panel (graphs, processes). Hidden when turned off in the
+// panel's settings (the panel still opens with Ctrl+Shift+Esc or the launcher).
 BarButton {
     id: root
 
@@ -34,6 +35,7 @@ BarButton {
         return out;
     }
 
+    visible: SystemService.onBar
     panel: "system"
     implicitWidth: content.implicitWidth + 20
 

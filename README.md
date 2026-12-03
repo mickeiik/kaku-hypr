@@ -83,7 +83,8 @@ temperatures, and the processes using the most, sorted by CPU, memory or GPU (cl
 column). Your own processes can be ended: ✕, then click again to confirm; one still
 running 3 s later can be forced. The gear chooses what the bar shows (CPU, memory, GPU,
 CPU temperature, network speed; none = a chip icon that turns yellow or red when busy),
-the top 8 processes or all of them, and one line per app. GPU use comes from the
+the top 8 processes or all of them, and one line per app. Turning "Show on the bar" off hides
+the button and stops all reading while the panel is closed (no CPU used then). GPU use comes from the
 driver on AMD and from each app's GPU time on Intel. Settings are in
 `~/.config/kaku/system.json`.
 

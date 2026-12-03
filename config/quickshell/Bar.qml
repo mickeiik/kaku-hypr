@@ -25,9 +25,10 @@ PanelWindow {
         const button = [clockButton].concat(rightButtons.children).find(b => b.panel === name && b.visible); // hidden: e.g. no battery
         if (button) {
             toggle(name, button);
-        } else if (name === "ai") {
-            // The AI button hides when every subscription is hidden, but its
-            // settings must stay reachable from the launcher
+        } else if (name === "ai" || name === "system") {
+            // The AI button hides when every subscription is hidden, the system
+            // one when it's turned off, but their panels must stay reachable from
+            // the launcher (and Ctrl+Shift+Esc)
             panelX = width / 2;
             openPanel = openPanel === name ? "" : name;
         }
