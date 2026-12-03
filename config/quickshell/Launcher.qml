@@ -72,6 +72,9 @@ PanelWindow {
         // Which AI subscriptions the bar shows and checks (Claude, ChatGPT...)
         { name: "AI usage", icon: "utilities-system-monitor", keywords: "ai claude chatgpt opencode usage subscription limits quota",
           run: () => Quickshell.execDetached(["qs", "ipc", "call", "bar", "toggle", "ai"]) },
+        // CPU, memory, GPU, disk and network use, and the busiest processes
+        { name: "System monitor", icon: "utilities-system-monitor", keywords: "task manager system monitor cpu ram memory gpu processes kill end htop top usage",
+          run: () => Quickshell.execDetached(["qs", "ipc", "call", "bar", "toggle", "system"]) },
         { name: "Calculator: type math in the search", icon: "accessories-calculator", keywords: "calculator calculate math calculatrice" }
     ]
 

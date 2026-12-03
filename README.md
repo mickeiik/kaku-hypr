@@ -18,7 +18,7 @@ setup:
   playing), network (Wi-Fi, connection details, live traffic), Bluetooth, display
   (text size; per screen: on/off, main screen, brightness, monitors included over
   DDC/CI, HDR, scale; all still set after a restart),
-  battery (health, power modes), calendar, AI usage limits and when they reset,
+  battery (health, power modes), calendar, system monitor (see below), AI usage limits and when they reset,
   [ntfy](https://ntfy.sh) messages (see below).
 - **Launcher** (Super+Space): apps, plus menus for screenshots and recording, tools
   (night light, keyboard shortcuts, calculator, clipboard history), installing and
@@ -77,6 +77,16 @@ The keyboard is French AZERTY: change
 `kb_layout` in `config/hypr/conf.d/10-input.lua` for yours. Dates are in French
 (`locale` in `config/quickshell/Theme.qml`).
 
+**System monitor** (Ctrl+Shift+Esc, or System monitor in the launcher's Tools): live
+CPU (and each core), memory, GPU, disk and network use with a graph of the last minute,
+temperatures, and the processes using the most, sorted by CPU, memory or GPU (click a
+column). Your own processes can be ended: ✕, then click again to confirm; one still
+running 3 s later can be forced. The gear chooses what the bar shows (CPU, memory, GPU,
+CPU temperature, network speed; none = a chip icon that turns yellow or red when busy),
+the top 8 processes or all of them, and one line per app. GPU use comes from the
+driver on AMD and from each app's GPU time on Intel. Settings are in
+`~/.config/kaku/system.json`.
+
 **AI usage**: the bar shows the subscriptions whose command-line tool is signed in
 (Claude Code, Codex, opencode). The gear in the panel chooses which of Claude,
 ChatGPT and OpenCode Go appear; a hidden one isn't checked at all, so no usage
@@ -123,6 +133,7 @@ VSCodium (Flathub). Other Chromium/Electron apps need the same flag, each in its
 | Super+D (hold) | dictate, if installed: speak, let go to type it (Esc cancels) |
 | Print / Alt+Print / Ctrl+Print | screenshot: area / window / screen |
 | Super+Shift+E | power menu (log out, restart...) |
+| Ctrl+Shift+Esc | system monitor (CPU, memory, GPU, processes) |
 
 Windows tile automatically: each new one splits the focused window along its longer side
 (Hyprland's dwindle layout). The launcher's Keyboard shortcuts list shows them all.

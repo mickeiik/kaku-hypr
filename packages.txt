@@ -32,6 +32,8 @@ swappy                  # screenshot annotation
 wf-recorder             # screen recording
 libnotify               # notify-send
 jq                      # used by scripts
+python3                 # the system panel's sampler (sysmon.py)
+hwdata                  # GPU names for the system panel
 xdg-utils               # xdg-mime: the ntfy panel opens attachments in their app
 fzf                     # package browsers of the launcher (Install / Remove)
 fprintd                 # fingerprint (lock screen, admin prompt)
