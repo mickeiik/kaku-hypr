@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- kaku-hypr: the network panel's DNS buttons run kaku-dns as root without a
+     password prompt, for the person at the machine only (like NetworkManager's
+     own settings). Installed as /usr/share/polkit-1/actions/org.kaku-hypr.dns.policy. -->
+<policyconfig>
+  <action id="org.kaku-hypr.dns">
+    <description>Change the system's DNS provider</description>
+    <message>Changing the DNS provider needs your password</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/bin/kaku-dns</annotate>
+  </action>
+</policyconfig>

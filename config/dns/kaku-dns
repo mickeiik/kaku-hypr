@@ -1,0 +1,96 @@
+#!/bin/bash
+# kaku-hypr: picks the system's DNS. Installed as /usr/local/bin/kaku-dns (root-owned:
+# the network panel runs it through pkexec, see org.kaku-hypr.dns.policy).
+#   kaku-dns status      prints mullvad, cloudflare or off (no root needed)
+#   kaku-dns mullvad     DNS over HTTPS to Mullvad (dns.mullvad.net)
+#   kaku-dns cloudflare  DNS over HTTPS to Cloudflare (cloudflare-dns.com)
+#   kaku-dns off         no DNS over HTTPS: the network's own DNS servers (usually the router)
+#
+# systemd-resolved can't speak HTTPS, so it forwards every lookup to dnscrypt-proxy
+# (127.0.2.1), which does. Tailnet names (*.ts.net) still go to Tailscale
+# (/etc/dnscrypt-proxy/forwarding-rules.txt).
+set -euo pipefail
+
+toml=/etc/dnscrypt-proxy/dnscrypt-proxy.toml
+resolved_conf=/etc/systemd/resolved.conf.d/kaku-dns.conf
+nm_conf=/etc/NetworkManager/conf.d/kaku-dns.conf
+
+status() {
+    if [ ! -e "$resolved_conf" ]; then
+        echo off
+    elif grep -q "^server_names = \['cloudflare-doh'\]" "$toml"; then
+        echo cloudflare
+    else
+        echo mullvad
+    fi
+}
+
+# Every link's DNS servers handed over by NetworkManager are dropped (with dns=none
+# they'd otherwise stay until the next reconnect), or handed over again (off)
+relink() {
+    systemctl restart systemd-resolved
+    systemctl reload NetworkManager
+    for link in $(resolvectl status | sed -n 's/^Link [0-9]* (\(.*\))$/\1/p'); do
+        [ "$link" = tailscale0 ] && continue
+        if [ "$1" = off ]; then
+            nmcli device reapply "$link" >/dev/null 2>&1 || true
+        else
+            resolvectl revert "$link"
+        fi
+    done
+}
+
+use_doh() {
+    local server=$1 ip=$2
+    sed -i -e "s/^server_names = .*/server_names = ['$server']/" \
+        -e "s/^bootstrap_resolvers = .*/bootstrap_resolvers = ['$ip:53']/" \
+        -e "s/^netprobe_address = .*/netprobe_address = '$ip:53'/" "$toml"
+
+    mkdir -p "$(dirname "$resolved_conf")" "$(dirname "$nm_conf")"
+    cat >"$resolved_conf" <<'EOF'
+# kaku-hypr: every lookup goes to dnscrypt-proxy (DNS over HTTPS, see kaku-dns).
+# Written by /usr/local/bin/kaku-dns; `kaku-dns off` removes it.
+[Resolve]
+DNS=127.0.2.1
+Domains=~.
+FallbackDNS=
+DNSOverTLS=no
+EOF
+    cat >"$nm_conf" <<'EOF'
+# kaku-hypr: NetworkManager doesn't hand the router's DNS servers to
+# systemd-resolved, so lookups can't leak around DNS over HTTPS.
+# Written by /usr/local/bin/kaku-dns; `kaku-dns off` removes it.
+[main]
+dns=none
+EOF
+
+    systemctl enable --quiet dnscrypt-proxy
+    local started
+    started=$(date '+%Y-%m-%d %H:%M:%S')
+    systemctl restart dnscrypt-proxy
+    # It binds the port immediately but stays silent until the server answers,
+    # so wait for that before resolved starts forwarding to it
+    for _ in $(seq 1 15); do
+        journalctl -u dnscrypt-proxy --since "$started" --no-pager 2>/dev/null | grep -q 'OK (DoH)' && break
+        sleep 1
+    done
+    relink on
+}
+
+case "${1:-}" in
+    status) status; exit 0 ;;
+    mullvad | cloudflare | off) ;;
+    *) echo "usage: kaku-dns status|mullvad|cloudflare|off" >&2; exit 2 ;;
+esac
+[ "$(id -u)" = 0 ] || { echo "kaku-dns: needs root" >&2; exit 1; }
+
+case $1 in
+    mullvad) use_doh mullvad-doh 194.242.2.2 ;;
+    cloudflare) use_doh cloudflare-doh 1.1.1.1 ;;
+    off)
+        rm -f "$resolved_conf" "$nm_conf"
+        systemctl disable --quiet --now dnscrypt-proxy
+        relink off
+        ;;
+esac
+status

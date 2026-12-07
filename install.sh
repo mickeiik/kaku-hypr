@@ -102,29 +102,18 @@ codium_args=$(flatpak override --user --show com.vscodium.codium 2>/dev/null | s
     flatpak override --user --env=EDITOR_RUNTIME_ARGS="${codium_args:+$codium_args }$nocm" com.vscodium.codium
 
 step "DNS over HTTPS for the whole system (Mullvad: dns.mullvad.net)"
-# systemd-resolved can't speak HTTPS, so it forwards to dnscrypt-proxy, which does
+# kaku-dns switches between Mullvad, Cloudflare and the network's own DNS (the
+# network panel's DNS buttons run it through pkexec, allowed by the polkit policy).
+# Installing again keeps the choice made there.
+dns_choice=$(/usr/local/bin/kaku-dns status 2>/dev/null || echo mullvad)
 sudo install -Dm644 "$here/config/dns/dnscrypt-proxy.toml" /etc/dnscrypt-proxy/dnscrypt-proxy.toml
 sudo install -Dm644 "$here/config/dns/forwarding-rules.txt" /etc/dnscrypt-proxy/forwarding-rules.txt
-sudo install -Dm644 "$here/config/dns/kaku-dns.conf" /etc/systemd/resolved.conf.d/kaku-dns.conf
-sudo install -Dm644 "$here/config/dns/nm-kaku-dns.conf" /etc/NetworkManager/conf.d/kaku-dns.conf
 sudo install -Dm644 "$here/config/systemd/system/dnscrypt-proxy.service.d/10-network-online.conf" \
     /etc/systemd/system/dnscrypt-proxy.service.d/10-network-online.conf
+sudo install -Dm755 -o root -g root "$here/config/dns/kaku-dns" /usr/local/bin/kaku-dns
+sudo install -Dm644 "$here/config/dns/org.kaku-hypr.dns.policy" /usr/share/polkit-1/actions/org.kaku-hypr.dns.policy
 sudo systemctl daemon-reload
-sudo systemctl enable dnscrypt-proxy
-started=$(date '+%Y-%m-%d %H:%M:%S')
-sudo systemctl restart dnscrypt-proxy
-# It binds the port immediately but stays silent until a DoH server answers,
-# so wait for that before resolved starts forwarding to it.
-for _ in $(seq 1 30); do
-    journalctl -u dnscrypt-proxy --since "$started" --no-pager 2>/dev/null | grep -q 'OK (DoH)' && break
-    sleep 1
-done
-sudo systemctl restart systemd-resolved
-sudo systemctl reload NetworkManager
-# The DNS servers NetworkManager already handed over stay until the next reconnect
-for link in $(resolvectl status | sed -n 's/^Link [0-9]* (\(.*\))$/\1/p'); do
-    [ "$link" = tailscale0 ] || sudo resolvectl revert "$link"
-done
+sudo /usr/local/bin/kaku-dns "$dns_choice" >/dev/null
 # Tailscale would otherwise take over every lookup (its tailnet DNS settings);
 # tailnet names (*.ts.net) still reach it through dnscrypt-proxy
 if command -v tailscale >/dev/null; then

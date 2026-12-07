@@ -1,12 +1,15 @@
-# kaku-hypr: DNS over HTTPS to Mullvad (https://dns.mullvad.net/dns-query).
-# systemd-resolved forwards every lookup here (see kaku-dns.conf); this sends it
-# encrypted to Mullvad. Installed as /etc/dnscrypt-proxy/dnscrypt-proxy.toml.
+# kaku-hypr: DNS over HTTPS to Mullvad (dns.mullvad.net) or Cloudflare
+# (cloudflare-dns.com). systemd-resolved forwards every lookup here (see kaku-dns);
+# this sends it encrypted to the chosen provider.
+# Installed as /etc/dnscrypt-proxy/dnscrypt-proxy.toml.
 listen_addresses = ['127.0.2.1:53']
 
 # IPv4 only: Mullvad's IPv6 endpoint is unreachable on some networks, and
 # dnscrypt-proxy then answers nothing until netprobe_timeout runs out. Since
 # resolved points here with no fallback, that is a total DNS outage.
 # AAAA answers still come through (block_ipv6 stays off).
+# One provider at a time: the network panel's DNS buttons (kaku-dns) rewrite
+# server_names, bootstrap_resolvers and netprobe_address to the chosen one.
 server_names = ['mullvad-doh']
 
 ipv4_servers = true
@@ -17,7 +20,7 @@ require_dnssec = false
 require_nolog = false
 require_nofilter = false
 
-# Only Mullvad: never falls back to another resolver
+# Only the chosen provider: never falls back to another resolver
 bootstrap_resolvers = ['194.242.2.2:53']
 ignore_system_dns = true
 netprobe_address = '194.242.2.2:53'
@@ -33,3 +36,6 @@ forwarding_rules = '/etc/dnscrypt-proxy/forwarding-rules.txt'
 [static]
   [static.'mullvad-doh']
   stamp = 'sdns://AgAAAAAAAAAACzE5NC4yNDIuMi4yAA9kbnMubXVsbHZhZC5uZXQKL2Rucy1xdWVyeQ'
+
+  [static.'cloudflare-doh']
+  stamp = 'sdns://AgAAAAAAAAAABzEuMS4xLjEAEmNsb3VkZmxhcmUtZG5zLmNvbQovZG5zLXF1ZXJ5'

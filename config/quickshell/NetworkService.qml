@@ -20,6 +20,38 @@ Singleton {
     readonly property bool online: wiredConnected || activeWifi !== null
     readonly property string label: wiredConnected ? "Ethernet" : activeWifi?.name ?? "Disconnected"
 
+    // DNS provider (kaku-dns): "mullvad", "cloudflare", "off", or "" if unknown
+    property string dns: ""
+    property string dnsPending: "" // the one being switched to
+    readonly property bool dnsBusy: dnsPending !== ""
+
+    function refreshDns() {
+        if (!dnsReader.running) dnsReader.running = true
+    }
+    function setDns(choice) {
+        if (dnsBusy || choice === dns) return
+        dnsPending = choice
+        dnsWriter.command = ["pkexec", "/usr/local/bin/kaku-dns", choice]
+        dnsWriter.running = true
+    }
+
+    Process {
+        id: dnsReader
+        running: true
+        command: ["/usr/local/bin/kaku-dns", "status"]
+        stdout: StdioCollector {
+            onStreamFinished: root.dns = text.trim()
+        }
+    }
+    // Restarting dnscrypt-proxy waits for the provider to answer: a few seconds
+    Process {
+        id: dnsWriter
+        onExited: {
+            root.dnsPending = ""
+            root.refreshDns()
+        }
+    }
+
     Process {
         id: wiredReader
         running: true

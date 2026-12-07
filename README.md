@@ -37,7 +37,9 @@ setup:
   hold Super+D, speak, let go, and the text is typed where the cursor is (the language
   is detected). Runs offline (NVIDIA Parakeet); your voice level shows on screen.
 - **DNS over HTTPS**: every lookup is encrypted to Mullvad (`dns.mullvad.net`),
-  while `*.ts.net` names still go to Tailscale. No plaintext DNS, no other provider.
+  while `*.ts.net` names still go to Tailscale. The network panel's DNS buttons
+  switch to Cloudflare (`cloudflare-dns.com`), e.g. when Mullvad is down, or turn
+  it off (the network's own DNS, usually the router). One provider at a time.
 - Low battery warnings, automatic night light (sunset to sunrise), clipboard history,
   the wallpaper.
 
@@ -149,7 +151,7 @@ Windows tile automatically: each new one splits the focused window along its lon
 | `config/sddm-theme/` | login screen |
 | `config/voxtype/` | speech to text (model, language) |
 | `config/gtk-3.0`, `gtk-4.0`, `foot`, `micro`, `swappy` | app theming |
-| `config/dns/` | system-wide DNS over HTTPS to Mullvad (dnscrypt-proxy behind systemd-resolved) |
+| `config/dns/` | system-wide DNS over HTTPS to Mullvad or Cloudflare (dnscrypt-proxy behind systemd-resolved); `kaku-dns` switches |
 | `config/systemd/` | runs voxtype's Parakeet build; starts dnscrypt-proxy after the network |
 | `bin/` | `lock-screen` (Quickshell lock with swaylock fallback), `screenshot` (grim + slurp), `launcher-pkg` (package browsers, voxtype updates), `voxtype-onnx` (voxtype's Parakeet build) |
 
