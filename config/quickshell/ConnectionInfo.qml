@@ -40,7 +40,10 @@ ColumnLayout {
             type=$(nmcli -g GENERAL.TYPE device show "$dev")
             echo "dev=$dev"
             echo "type=$type"
-            nmcli -t -f GENERAL.HWADDR,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS,IP6.ADDRESS device show "$dev" | sed 's/\\\\:/:/g; s/^\\([^:]*\\):/\\1=/'
+            nmcli -t -f GENERAL.HWADDR,IP4.ADDRESS,IP4.GATEWAY,IP6.ADDRESS device show "$dev" | sed 's/\\\\:/:/g; s/^\\([^:]*\\):/\\1=/'
+            # The servers systemd-resolved really asks on this link (NetworkManager's own
+            # list stays even when kaku-dns keeps it from reaching resolved)
+            for s in $(resolvectl dns "$dev" 2>/dev/null | sed 's/^[^:]*: *//'); do echo "DNS=$s"; done
             # Not managed by NetworkManager (e.g. a VPN client's own tunnel): addresses from the kernel
             [ -n "$type" ] || ip -o addr show dev "$dev" | awk '{ print ($3 == "inet" ? "IP4" : "IP6") ".ADDRESS=" $4 }'
             if [ "$type" = wifi ]; then
@@ -62,7 +65,7 @@ ColumnLayout {
                         continue;
                     if (key.startsWith("IP4.ADDRESS") && !out.ip4) out.ip4 = value.split("/")[0];
                     else if (key === "IP4.GATEWAY") out.gateway = value;
-                    else if (key.startsWith("IP4.DNS")) out.dns.push(value);
+                    else if (key === "DNS") out.dns.push(value);
                     else if (key.startsWith("IP6.ADDRESS") && !value.startsWith("fe80")) out.ip6.push(value.split("/")[0]);
                     else if (key === "GENERAL.HWADDR") out.mac = value;
                     else out[key] = value;
@@ -209,8 +212,15 @@ ColumnLayout {
                 copyable: true
             }
             InfoRow { label: "Gateway"; value: root.info.gateway ?? "—"; copyable: true }
+            // DNS over HTTPS (kaku-dns): every lookup goes to the provider, not to the link's servers
+            InfoRow {
+                readonly property string host: ({ mullvad: "dns.mullvad.net", cloudflare: "cloudflare-dns.com" })[NetworkService.dns] ?? ""
+                visible: host !== ""
+                label: "DNS"
+                value: host + " (HTTPS)"
+            }
             Repeater {
-                model: root.info.dns ?? []
+                model: ["mullvad", "cloudflare"].includes(NetworkService.dns) ? [] : root.info.dns ?? []
 
                 InfoRow {
                     required property string modelData
