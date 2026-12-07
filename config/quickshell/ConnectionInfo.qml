@@ -42,8 +42,10 @@ ColumnLayout {
             echo "type=$type"
             nmcli -t -f GENERAL.HWADDR,IP4.ADDRESS,IP4.GATEWAY,IP6.ADDRESS device show "$dev" | sed 's/\\\\:/:/g; s/^\\([^:]*\\):/\\1=/'
             # The servers systemd-resolved really asks on this link (NetworkManager's own
-            # list stays even when kaku-dns keeps it from reaching resolved)
-            for s in $(resolvectl dns "$dev" 2>/dev/null | sed 's/^[^:]*: *//'); do echo "DNS=$s"; done
+            # list stays even when kaku-dns keeps it from reaching resolved); IPv4 only
+            for s in $(resolvectl dns "$dev" 2>/dev/null | sed 's/^[^:]*: *//'); do
+                case $s in *:*) ;; *) echo "DNS=$s" ;; esac
+            done
             # Not managed by NetworkManager (e.g. a VPN client's own tunnel): addresses from the kernel
             [ -n "$type" ] || ip -o addr show dev "$dev" | awk '{ print ($3 == "inet" ? "IP4" : "IP6") ".ADDRESS=" $4 }'
             if [ "$type" = wifi ]; then
