@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Networking
 
-// Details of the current connection (in two columns), then the Wi-Fi switch and
-// networks, then the DNS provider
+// Details of the current connection (in two columns), the DNS provider, then the
+// Wi-Fi switch and networks
 Popout {
     id: root
 
@@ -32,7 +32,34 @@ Popout {
 
         ConnectionInfo { id: connection }
 
-        Separator { visible: connection.visible }
+        SectionLabel {
+            text: "DNS" + (NetworkService.dnsBusy ? "  …" : "")
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+
+            Repeater {
+                // Mullvad and Cloudflare: DNS over HTTPS; Off: the network's own DNS (usually the router)
+                model: [
+                    { key: "mullvad", icon: "\uf3ed", color: Theme.green, text: "Mullvad" },
+                    { key: "cloudflare", icon: "\uf0c2", color: Theme.yellow, text: "Cloudflare" },
+                    { key: "off", icon: "\uf05e", color: Theme.red, text: "Off" }
+                ]
+
+                SegmentButton {
+                    required property var modelData
+                    icon: modelData.icon
+                    iconColor: modelData.color
+                    text: modelData.text
+                    selected: (NetworkService.dnsPending || NetworkService.dns) === modelData.key
+                    onClicked: NetworkService.setDns(modelData.key)
+                }
+            }
+        }
+
+        Separator {} // the DNS row is always there, so the divider is too
 
         ColumnLayout {
             Layout.fillWidth: true
@@ -95,35 +122,6 @@ Popout {
                             onClicked: modelData.connected ? modelData.disconnect() : modelData.connect()
                         }
                     }
-                }
-            }
-        }
-
-        Separator {}
-
-        SectionLabel {
-            text: "DNS" + (NetworkService.dnsBusy ? "  …" : "")
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 6
-
-            Repeater {
-                // Mullvad and Cloudflare: DNS over HTTPS; Off: the network's own DNS (usually the router)
-                model: [
-                    { key: "mullvad", icon: "\uf3ed", color: Theme.green, text: "Mullvad" },
-                    { key: "cloudflare", icon: "\uf0c2", color: Theme.yellow, text: "Cloudflare" },
-                    { key: "off", icon: "\uf05e", color: Theme.red, text: "Off" }
-                ]
-
-                SegmentButton {
-                    required property var modelData
-                    icon: modelData.icon
-                    iconColor: modelData.color
-                    text: modelData.text
-                    selected: (NetworkService.dnsPending || NetworkService.dns) === modelData.key
-                    onClicked: NetworkService.setDns(modelData.key)
                 }
             }
         }
