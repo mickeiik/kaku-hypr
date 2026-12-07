@@ -29,7 +29,7 @@ Singleton {
         if (!dnsReader.running) dnsReader.running = true
     }
     function setDns(choice) {
-        if (dnsBusy || choice === dns) return
+        if (dnsBusy || choice === dns || dns === "") return // "": kaku-dns isn't installed
         dnsPending = choice
         dnsWriter.command = ["pkexec", "/usr/local/bin/kaku-dns", choice]
         dnsWriter.running = true

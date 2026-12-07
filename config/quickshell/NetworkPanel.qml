@@ -33,7 +33,7 @@ Popout {
         ConnectionInfo { id: connection }
 
         SectionLabel {
-            text: "DNS" + (NetworkService.dnsBusy ? "  …" : "")
+            text: "DNS" + (NetworkService.dnsBusy ? "  …" : NetworkService.dns === "" ? " · not installed yet (dotfiles sync)" : "")
         }
 
         RowLayout {
