@@ -41,6 +41,10 @@ hl.config({
         shadow = { enabled = false },
     },
     animations = { enabled = true },
+    -- Hyprland draws the pointer itself. With the screen's hardware cursor (HDR, 10-bit)
+    -- the pointer was sometimes a black square at login, or kept an old shape (resize
+    -- arrows after leaving a border) until the next change.
+    cursor = { no_hardware_cursors = 1 },
     misc = {
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
